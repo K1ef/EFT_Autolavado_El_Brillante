@@ -6,240 +6,255 @@ import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ClienteDAOImpl;
 import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ServicioLavadoDAO;
 import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ServicioLavadoDAOImpl;
 import cl.duoc.ejercicio.et_autolavado_elbrillante.model.*;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ServiciosController {
 
-    private final ServicioLavadoDAO servicioDAO = new ServicioLavadoDAOImpl();
-    private final ClienteDAO clienteDAO = new ClienteDAOImpl();
+    private final ServicioLavadoDAO dao = new ServicioLavadoDAOImpl();
 
     @FXML
-    private Label lblTituloFormulario, lblSubtituloFormulario, lblMensajeForm;
+    private TextField txtBuscar;
 
     @FXML
-    private TextField txtCodigoOrden;
+    private Button btnNuevo, btnEditar, btnAvanzarEstado, btnEliminar, btnRefrescar;
 
     @FXML
-    private ComboBox<String> cmbTipoServicio, cmbTipoVehiculo, cmbNivelSuciedad, cmbEstado;
+    private Label lblMensaje;
 
     @FXML
-    private ComboBox<Cliente> cmbClientesExistentes;
+    private TableView<ServicioLavado> tblServicios;
 
     @FXML
-    private TextField txtRutCliente, txtNombreCliente, txtTelefonoCliente;
+    private TableColumn<ServicioLavado, String> colCodigo, colTipo, colVehiculo, colCliente, colEstado, colTiempo, colPrecio;
 
-    @FXML
-    private ComboBox<String> cmbTipoSecado;
-
-    @FXML
-    private Spinner<Integer> spnAromatizantes;
-
-    @FXML
-    private ComboBox<String> cmbTipoAspirado;
-
-    @FXML
-    private Spinner<Integer> spnAsientos;
-
-    @FXML
-    private ComboBox<String> cmbTipoEncerado;
-
-    @FXML
-    private Spinner<Integer> spnCapasCera;
-
-    @FXML
-    private Button btnGuardar, btnCancelar;
-
-    private ServicioLavado servicioEnEdicion;
-    private boolean guardado = false;
+    private final List<ServicioLavado> listaMaestra = new ArrayList<>();
 
     @FXML
     public void initialize() {
-        cmbTipoServicio.getItems().addAll(LavadoBasico.TIPO, LavadoCompleto.TIPO, LavadoFull.TIPO);
-        cmbTipoVehiculo.getItems().addAll(ServicioLavado.TIPOS_VEHICULO);
-        cmbNivelSuciedad.getItems().addAll(ServicioLavado.NIVELES_SUCIEDAD);
-        cmbEstado.getItems().addAll(ServicioLavado.ESTADOS_ORDENADOS);
+        // Configurar columnas con lambdas (RF2)
+        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigoOrden()));
+        colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipoServicio()));
+        colVehiculo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipoVehiculo() + " (" + c.getValue().getNivelSuciedad() + ")"));
+        colCliente.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getClienteResumen()));
+        colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
+        colTiempo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().calcularTiempoMinutos() + " min"));
+        colPrecio.setCellValueFactory(c -> new SimpleStringProperty(formatearPesos(c.getValue().calcularPrecioTotal())));
 
-        cmbTipoSecado.getItems().addAll(LavadoBasico.TIPOS_SECADO);
-        spnAromatizantes.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 3, 1));
+        // RF3: Búsqueda en tiempo real por código de orden o dato de cliente (RUT o nombre)
+        txtBuscar.textProperty().addListener((obs, ant, texto) -> filtrarTabla(texto));
 
-        cmbTipoAspirado.getItems().addAll(LavadoCompleto.TIPOS_ASPIRADO);
-        spnAsientos.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(2, 7, 5));
+        // R1: Actualizar estado de botones según selección (si está Entregado, no se puede editar, avanzar ni eliminar)
+        tblServicios.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> actualizarEstadoBotones(sel));
 
-        cmbTipoEncerado.getItems().addAll(LavadoFull.TIPOS_ENCERADO);
-        spnCapasCera.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 3, 1));
-
-        cmbTipoServicio.valueProperty().addListener((obs, ant, act) -> habilitarCamposPorTipo());
-
-        cargarClientesExistentes();
-        cmbClientesExistentes.valueProperty().addListener((obs, ant, seleccionado) -> {
-            if (seleccionado != null) {
-                txtRutCliente.setText(seleccionado.getRut());
-                txtNombreCliente.setText(seleccionado.getNombreCompleto());
-                txtTelefonoCliente.setText(seleccionado.getTelefono());
-            }
+//        btnNuevo.setOnAction(e -> abrirFormularioNuevo());
+//        btnEditar.setOnAction(e -> abrirFormularioEditar());
+        btnAvanzarEstado.setOnAction(e -> avanzarEstadoSeleccionado());
+        btnEliminar.setOnAction(e -> eliminarSeleccionado());
+        btnRefrescar.setOnAction(e -> {
+            txtBuscar.clear();
+            cargarServicios();
+            mostrarInfo("Listado actualizado desde la base de datos.");
         });
 
-        btnGuardar.setOnAction(e -> guardar());
-        btnCancelar.setOnAction(e -> cerrarVentana());
-
-        cmbEstado.setValue(ServicioLavado.ESTADO_EN_ESPERA);
-        cmbEstado.setDisable(true);
-        habilitarCamposPorTipo();
+        cargarServicios();
+        actualizarEstadoBotones(null);
+        mostrarInfo("Seleccione una orden para editarla, avanzar su estado o eliminarla, o presione 'NUEVA ORDEN'.");
     }
 
-    public boolean isGuardado() {
-        return guardado;
-    }
+    private void filtrarTabla(String texto) {
+        String filtro = texto == null ? "" : texto.trim().toLowerCase();
+        List<ServicioLavado> filtrados = new ArrayList<>();
 
-    public void cargarParaEdicion(ServicioLavado servicio) {
-        this.servicioEnEdicion = servicio;
-        lblTituloFormulario.setText("EDITAR ORDEN DE LAVADO — " + servicio.getCodigoOrden());
-        lblSubtituloFormulario.setText("Modifique los datos del servicio o avance su estado secuencialmente.");
+        for (ServicioLavado servicio : listaMaestra) {
+            if (filtro.isEmpty()) {
+                filtrados.add(servicio);
+            } else {
+                boolean coincideCodigo = servicio.getCodigoOrden().toLowerCase().contains(filtro);
+                boolean coincideRut = servicio.getCliente().getRut().toLowerCase().contains(filtro);
+                boolean coincideNombre = servicio.getCliente().getNombreCompleto().toLowerCase().contains(filtro);
 
-        // C5 & RF4: El identificador único no es editable
-        txtCodigoOrden.setText(servicio.getCodigoOrden());
-        txtCodigoOrden.setDisable(true);
-
-        cmbTipoServicio.setValue(servicio.getTipoServicio());
-        cmbTipoServicio.setDisable(true);
-
-        cmbTipoVehiculo.setValue(servicio.getTipoVehiculo());
-        cmbNivelSuciedad.setValue(servicio.getNivelSuciedad());
-
-        cmbEstado.setDisable(false);
-        cmbEstado.getItems().clear();
-        String estadoActual = servicio.getEstado();
-        int idx = ServicioLavado.ESTADOS_ORDENADOS.indexOf(estadoActual);
-        cmbEstado.getItems().add(estadoActual);
-        if (idx >= 0 && idx + 1 < ServicioLavado.ESTADOS_ORDENADOS.size()) {
-            cmbEstado.getItems().add(ServicioLavado.ESTADOS_ORDENADOS.get(idx + 1));
+                if (coincideCodigo || coincideRut || coincideNombre) {
+                    filtrados.add(servicio);
+                }
+            }
         }
-        cmbEstado.setValue(estadoActual);
 
-        Cliente c = servicio.getCliente();
-        txtRutCliente.setText(c.getRut());
-        txtNombreCliente.setText(c.getNombreCompleto());
-        txtTelefonoCliente.setText(c.getTelefono());
-
-        if (servicio instanceof LavadoBasico b) {
-            cmbTipoSecado.setValue(b.getTipoSecado());
-            spnAromatizantes.getValueFactory().setValue(b.getCantidadAromatizantes());
-        } else if (servicio instanceof LavadoCompleto comp) {
-            cmbTipoAspirado.setValue(comp.getTipoAspirado());
-            spnAsientos.getValueFactory().setValue(comp.getCantidadAsientos());
-        } else if (servicio instanceof LavadoFull full) {
-            cmbTipoEncerado.setValue(full.getTipoEncerado());
-            spnCapasCera.getValueFactory().setValue(full.getCapasCera());
-        }
-        habilitarCamposPorTipo();
+        tblServicios.setItems(FXCollections.observableArrayList(filtrados));
     }
 
-    private void cargarClientesExistentes() {
+    private void actualizarEstadoBotones(ServicioLavado seleccionado) {
+        if (seleccionado == null) {
+            btnEditar.setDisable(false);
+            btnAvanzarEstado.setDisable(false);
+            btnEliminar.setDisable(false);
+            return;
+        }
+        boolean entregado = seleccionado.estaEntregado();
+        btnEditar.setDisable(entregado);
+        btnAvanzarEstado.setDisable(entregado);
+        btnEliminar.setDisable(entregado);
+        if (entregado) {
+            mostrarInfo("La orden " + seleccionado.getCodigoOrden() + " está en estado 'Entregado' (último estado) y no puede editarse ni eliminarse (R1).");
+        }
+    }
+
+//    private void abrirFormularioNuevo() {
+//        abrirModalFormulario(null);
+//    }
+//
+//    private void abrirFormularioEditar() {
+//        ServicioLavado seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+//        if (seleccionado == null) {
+//            mostrarError("Seleccione una orden de lavado de la tabla para editar.");
+//            return;
+//        }
+//        if (seleccionado.estaEntregado()) {
+//            mostrarError("R1: Una orden en estado 'Entregado' no puede editarse.");
+//            return;
+//        }
+//        abrirModalFormulario(seleccionado);
+//    }
+
+//    private void abrirModalFormulario(ServicioLavado servicioAEditar) {
+//        try {
+//            FXMLLoader loader = new FXMLLoader(
+//                    getClass().getResource("/com/example/autolavado/view/formulario-servicio-view.fxml")
+//            );
+//            Parent root = loader.load();
+//
+//            FormularioServicioController controller = loader.getController();
+//            if (servicioAEditar != null) {
+//                controller.cargarParaEdicion(servicioAEditar);
+//            }
+//
+//            Scene scene = new Scene(root);
+//            scene.getStylesheets().add(
+//                    getClass().getResource("/com/example/autolavado/css/estilos.css").toExternalForm()
+//            );
+//
+//            Stage modal = new Stage();
+//            modal.initModality(Modality.APPLICATION_MODAL);
+//            modal.setTitle(servicioAEditar == null
+//                    ? "Autolavado El Brillante — Nueva Orden"
+//                    : "Autolavado El Brillante — Editar Orden " + servicioAEditar.getCodigoOrden());
+//            modal.setScene(scene);
+//            modal.showAndWait();
+//
+//            if (controller.isGuardado()) {
+//                cargarServicios();
+//                if (servicioAEditar == null) {
+//                    mostrarExito("Nueva orden de lavado registrada correctamente.");
+//                } else {
+//                    mostrarExito("Orden " + servicioAEditar.getCodigoOrden() + " actualizada correctamente.");
+//                }
+//            }
+//        } catch (IOException e) {
+//            mostrarError("No se pudo abrir el formulario: " + e.getMessage());
+//        }
+//    }
+
+    /**
+     * R1: Avanza directamente al siguiente estado en el orden definido:
+     * En espera -> Lavando -> Secando -> Entregado.
+     */
+    private void avanzarEstadoSeleccionado() {
+        ServicioLavado seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Seleccione una orden de la tabla para avanzar su estado.");
+            return;
+        }
+        if (seleccionado.estaEntregado()) {
+            mostrarError("R1: La orden ya se encuentra en el último estado ('Entregado').");
+            return;
+        }
+
+        int idxActual = ServicioLavado.ESTADOS_ORDENADOS.indexOf(seleccionado.getEstado());
+        String siguienteEstado = ServicioLavado.ESTADOS_ORDENADOS.get(idxActual + 1);
+
         try {
-            List<Cliente> clientes = clienteDAO.obtenerTodos();
-            cmbClientesExistentes.getItems().setAll(clientes);
+            seleccionado.setEstado(siguienteEstado);
+            dao.actualizar(seleccionado);
+            cargarServicios();
+            mostrarExito("Orden " + seleccionado.getCodigoOrden() + " avanzó al estado: " + siguienteEstado + ".");
         } catch (PersistenciaException e) {
-            mostrarError("No se pudieron cargar los clientes: " + e.getMessage());
-        }
-    }
-
-    private void habilitarCamposPorTipo() {
-        String tipo = cmbTipoServicio.getValue();
-        boolean esBasico = LavadoBasico.TIPO.equals(tipo);
-        boolean esCompleto = LavadoCompleto.TIPO.equals(tipo);
-        boolean esFull = LavadoFull.TIPO.equals(tipo);
-
-        cmbTipoSecado.setDisable(!esBasico);
-        spnAromatizantes.setDisable(!esBasico);
-
-        cmbTipoAspirado.setDisable(!esCompleto);
-        spnAsientos.setDisable(!esCompleto);
-
-        cmbTipoEncerado.setDisable(!esFull);
-        spnCapasCera.setDisable(!esFull);
-    }
-
-    private void guardar() {
-        try {
-            String tipo = cmbTipoServicio.getValue();
-            if (tipo == null) {
-                throw new IllegalArgumentException("Seleccione el tipo de servicio de lavado.");
-            }
-
-            String codigo = txtCodigoOrden.getText();
-            String tipoVehiculo = cmbTipoVehiculo.getValue();
-            String nivelSuciedad = cmbNivelSuciedad.getValue();
-            String estado = cmbEstado.getValue();
-
-            // Validar R1 en edición
-            if (servicioEnEdicion != null) {
-                if (servicioEnEdicion.estaEntregado()) {
-                    throw new IllegalArgumentException("R1: Un servicio en estado 'Entregado' no puede modificarse.");
-                }
-                if (!ServicioLavado.esTransicionEstadoValida(servicioEnEdicion.getEstado(), estado)) {
-                    throw new IllegalArgumentException("R1: El estado solo puede avanzar al siguiente paso en el orden definido.");
-                }
-            } else {
-                estado = ServicioLavado.ESTADO_EN_ESPERA;
-            }
-
-            Cliente cliente = new Cliente(
-                    txtRutCliente.getText(),
-                    txtNombreCliente.getText(),
-                    txtTelefonoCliente.getText()
-            );
-
-            ServicioLavado servicio;
-            if (LavadoBasico.TIPO.equals(tipo)) {
-                servicio = new LavadoBasico(
-                        codigo, tipoVehiculo, nivelSuciedad, estado, cliente,
-                        cmbTipoSecado.getValue(), spnAromatizantes.getValue()
-                );
-            } else if (LavadoCompleto.TIPO.equals(tipo)) {
-                servicio = new LavadoCompleto(
-                        codigo, tipoVehiculo, nivelSuciedad, estado, cliente,
-                        cmbTipoAspirado.getValue(), spnAsientos.getValue()
-                );
-            } else {
-                servicio = new LavadoFull(
-                        codigo, tipoVehiculo, nivelSuciedad, estado, cliente,
-                        cmbTipoEncerado.getValue(), spnCapasCera.getValue()
-                );
-            }
-
-            if (servicioEnEdicion == null && servicioDAO.existeCodigo(servicio.getCodigoOrden())) {
-                throw new IllegalArgumentException("El código de orden " + servicio.getCodigoOrden() + " ya existe. Ingrese otro código único.");
-            }
-
-            clienteDAO.guardarOActualizar(cliente);
-            if (servicioEnEdicion == null) {
-                servicioDAO.insertar(servicio);
-            } else {
-                servicioDAO.actualizar(servicio);
-            }
-
-            guardado = true;
-            cerrarVentana();
-        } catch (IllegalArgumentException | PersistenciaException e) {
             mostrarError(e.getMessage());
         }
     }
 
-    private void mostrarError(String mensaje) {
-        lblMensajeForm.getStyleClass().removeAll("mensaje-info", "mensaje-exito");
-        if (!lblMensajeForm.getStyleClass().contains("mensaje-error")) {
-            lblMensajeForm.getStyleClass().add("mensaje-error");
+    private void eliminarSeleccionado() {
+        ServicioLavado seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Seleccione una orden de lavado de la tabla para eliminar.");
+            return;
         }
-        lblMensajeForm.setText(mensaje);
+        if (seleccionado.estaEntregado()) {
+            mostrarError("R1: Una orden en estado 'Entregado' no puede eliminarse.");
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("¿Desea eliminar la orden " + seleccionado.getCodigoOrden() + "?");
+        confirmacion.setContentText("Cliente: " + seleccionado.getClienteResumen()
+                + "\nServicio: " + seleccionado.getTipoServicio());
+
+        confirmacion.showAndWait();
+        if (confirmacion.getResult() != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            dao.eliminar(seleccionado.getCodigoOrden());
+            cargarServicios();
+            mostrarExito("Orden " + seleccionado.getCodigoOrden() + " eliminada correctamente.");
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
+        }
     }
 
-    private void cerrarVentana() {
-        Stage stage = (Stage) btnCancelar.getScene().getWindow();
-        stage.close();
+    private void cargarServicios() {
+        try {
+            listaMaestra.clear();
+            listaMaestra.addAll(dao.obtenerTodos());
+            filtrarTabla(txtBuscar.getText());
+        } catch (PersistenciaException e) {
+            listaMaestra.clear();
+            tblServicios.getItems().clear();
+            mostrarError("Error al cargar órdenes: " + e.getMessage());
+        }
     }
 
+    private String formatearPesos(double valor) {
+        return String.format("$%,.0f", valor);
+    }
+
+    private void mostrarExito(String mensaje) {
+        aplicarEstiloMensaje(mensaje, "mensaje-exito");
+    }
+
+    private void mostrarInfo(String mensaje) {
+        aplicarEstiloMensaje(mensaje, "mensaje-info");
+    }
+
+    private void mostrarError(String mensaje) {
+        aplicarEstiloMensaje(mensaje, "mensaje-error");
+    }
+
+    private void aplicarEstiloMensaje(String mensaje, String claseCss) {
+        lblMensaje.getStyleClass().removeAll("mensaje-exito", "mensaje-info", "mensaje-error");
+        lblMensaje.getStyleClass().add(claseCss);
+        lblMensaje.setText(mensaje);
+    }
 }

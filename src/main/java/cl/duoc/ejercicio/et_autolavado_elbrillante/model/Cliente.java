@@ -23,21 +23,21 @@ public class Cliente {
 
         String limpio = rut.trim().toUpperCase();
 
-        // Validar longitud mínima
+        // Valida longitud mínima
         if (limpio.length() < 3) {
             throw new IllegalArgumentException("El RUT es demasiado corto.");
         }
 
-        // Obtener los dos últimos caracteres
+        // obtiene los dos últimos caracteres
         char penultimo = limpio.charAt(limpio.length() - 2);
         char ultimo = limpio.charAt(limpio.length() - 1);
 
-        // Validar que el penúltimo carácter sea un guion
+        // Valida que el penúltimo carácter sea un guion
         if (penultimo != '-') {
             throw new IllegalArgumentException("El RUT debe contener un guion antes del dígito verificador (ej: 12345678-9).");
         }
 
-        // Validar que el último carácter sea un número o K
+        // Valida que el último carácter sea un número o K
         if (!Character.isDigit(ultimo) && ultimo != 'K') {
             throw new IllegalArgumentException("El dígito verificador debe ser un número o K.");
         }
