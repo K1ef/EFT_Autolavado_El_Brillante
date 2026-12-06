@@ -128,7 +128,7 @@ public class ServiciosController {
     private void abrirModalFormulario(ServicioLavado servicioAEditar) {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/View/formulario-servicios-view.fxml")
+                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/View/formulario-servicio-view.fxml")
             );
             Parent root = loader.load();
 
