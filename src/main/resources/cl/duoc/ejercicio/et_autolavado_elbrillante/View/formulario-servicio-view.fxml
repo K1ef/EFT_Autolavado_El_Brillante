@@ -3,8 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="650.0" prefWidth="903.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.ejercicio.et_autolavado_elbrillante.controller.FormularioServicioController">
-    <children>
+<AnchorPane prefHeight="650.0" prefWidth="903.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.ejercicio.et_autolavado_elbrillante.controller.FormularioServicioController">    <children>
         <VBox prefHeight="76.0" prefWidth="903.0" styleClass="banner-header">
             <children>
                 <Label fx:id="lblTituloFormulario" styleClass="banner-titulo" text="NUEVA ORDEN DE LAVADO" />
@@ -41,8 +40,7 @@
                 <Label styleClass="titulo-seccion" text="2. Datos Generales del Servicio" />
                 <HBox alignment="CENTER_LEFT" spacing="14.0">
                     <children>
-                        <Label prefHeight="17.0" prefWidth="113.0" styleClass="etiqueta-campo" text="Código Orden (C5):" />
-                        <TextField fx:id="txtCodigoOrden" prefWidth="130.0" promptText="LAV-0001" />
+                        <Label prefHeight="17.0" prefWidth="113.0" styleClass="etiqueta-campo" text="Código Orden:" />                        <TextField fx:id="txtCodigoOrden" prefWidth="130.0" promptText="LAV-0001" />
                         <Label prefHeight="17.0" prefWidth="120.0" styleClass="etiqueta-campo" text="Tipo de Lavado:" />
                         <ComboBox fx:id="cmbTipoServicio" prefHeight="25.0" prefWidth="154.0" promptText="Seleccione..." />
                         <Label prefHeight="17.0" prefWidth="48.0" styleClass="etiqueta-campo" text="Estado:" />
@@ -60,51 +58,51 @@
             </children>
         </VBox>
 
-        <!-- Sección 3: Datos Específicos según Tipo (RF6) -->
-        <HBox layoutX="24.0" layoutY="355.0" prefHeight="135.0" prefWidth="850.0" spacing="12.0">
-            <children>
-                <!-- Lavado Básico -->
-                <VBox prefHeight="135.0" prefWidth="282.0" spacing="8.0" styleClass="panel-tarjeta">
-                    <children>
-                        <Label styleClass="titulo-seccion" text="Lavado Básico" />
-                        <Label prefHeight="17.0" prefWidth="97.0" styleClass="etiqueta-campo" text="Tipo de secado:" />
-                        <ComboBox fx:id="cmbTipoSecado" prefWidth="210.0" promptText="Manual / Máquina" />
-                        <Label prefHeight="17.0" prefWidth="129.0" styleClass="etiqueta-campo" text="Aromatizantes (0 a 3):" />
-                        <Spinner fx:id="spnAromatizantes" prefWidth="110.0" />
-                    </children>
-                </VBox>
+    <!-- Sección 3: Datos Específicos según Tipo (RF6) -->
+    <HBox layoutX="24.0" layoutY="355.0" prefHeight="135.0" prefWidth="850.0" spacing="12.0">
+        <children>
+            <!-- Lavado Básico -->
+            <VBox prefHeight="135.0" prefWidth="282.0" spacing="8.0" styleClass="panel-tarjeta">
+                <children>
+                    <Label styleClass="titulo-seccion" text="Lavado Básico" />
+                    <Label styleClass="etiqueta-campo" text="Tipo de secado:" />
+                    <ComboBox fx:id="cmbTipoSecado" prefWidth="210.0" promptText="Manual / Máquina" />
+                    <Label styleClass="etiqueta-campo" text="Aromatizantes (0 a 3):" />
+                    <Spinner fx:id="spnAromatizantes" prefWidth="110.0" />
+                </children>
+            </VBox>
 
-                <!-- Lavado Completo -->
-                <VBox prefHeight="135.0" prefWidth="304.0" spacing="8.0" styleClass="panel-tarjeta">
-                    <children>
-                        <Label prefHeight="17.0" prefWidth="105.0" styleClass="titulo-seccion" text="Lavado Completo" />
-                        <Label prefHeight="17.0" prefWidth="105.0" styleClass="etiqueta-campo" text="Tipo de aspirado:" />
-                        <ComboBox fx:id="cmbTipoAspirado" prefWidth="210.0" promptText="Normal / Profundo" />
-                        <Label prefHeight="17.0" prefWidth="146.0" styleClass="etiqueta-campo" text="Cantidad asientos (2 a 7):" />
-                        <Spinner fx:id="spnAsientos" prefWidth="110.0" />
-                    </children>
-                </VBox>
+            <!-- Lavado Completo -->
+            <VBox prefHeight="135.0" prefWidth="304.0" spacing="8.0" styleClass="panel-tarjeta">
+                <children>
+                    <Label styleClass="titulo-seccion" text="Lavado Completo" />
+                    <Label styleClass="etiqueta-campo" text="Tipo de aspirado:" />
+                    <ComboBox fx:id="cmbTipoAspirado" prefWidth="210.0" promptText="Normal / Profundo" />
+                    <Label styleClass="etiqueta-campo" text="Cantidad asientos (2 a 7):" />
+                    <Spinner fx:id="spnAsientos" prefWidth="110.0" />
+                </children>
+            </VBox>
 
-                <!-- Lavado Full -->
-                <VBox prefHeight="135.0" prefWidth="242.0" spacing="8.0" styleClass="panel-tarjeta">
-                    <children>
-                        <Label prefHeight="17.0" prefWidth="76.0" styleClass="titulo-seccion" text="Lavado Full" />
-                        <Label prefHeight="17.0" prefWidth="105.0" styleClass="etiqueta-campo" text="Tipo de encerado:" />
-                        <ComboBox fx:id="cmbTipoEncerado" prefWidth="210.0" promptText="Cera / Pulido..." />
-                        <Label prefHeight="17.0" prefWidth="124.0" styleClass="etiqueta-campo" text="Capas de cera (1 a 3):" />
-                        <Spinner fx:id="spnCapasCera" prefWidth="110.0" />
-                    </children>
-                </VBox>
-            </children>
-        </HBox>
+            <!-- Lavado Full -->
+            <VBox prefHeight="135.0" prefWidth="242.0" spacing="8.0" styleClass="panel-tarjeta">
+                <children>
+                    <Label styleClass="titulo-seccion" text="Lavado Full" />
+                    <Label styleClass="etiqueta-campo" text="Tipo de encerado:" />
+                    <ComboBox fx:id="cmbTipoEncerado" prefWidth="210.0" promptText="Cera / Pulido..." />
+                    <Label styleClass="etiqueta-campo" text="Capas de cera (1 a 3):" />
+                    <Spinner fx:id="spnCapasCera" prefWidth="110.0" />
+                </children>
+            </VBox>
+        </children>
+    </HBox>
 
-        <Label fx:id="lblMensajeForm" layoutX="24.0" layoutY="530.0" prefHeight="40.0" prefWidth="850.0" wrapText="true" />
+    <Label fx:id="lblMensajeForm" layoutX="24.0" layoutY="530.0" prefHeight="40.0" prefWidth="850.0" wrapText="true" />
 
-        <HBox alignment="CENTER_RIGHT" layoutX="24.0" layoutY="585.0" prefHeight="38.0" prefWidth="850.0" spacing="14.0">
-            <children>
-                <Button fx:id="btnGuardar" mnemonicParsing="false" prefHeight="38.0" prefWidth="160.0" styleClass="btn-exito" text="GUARDAR ORDEN" />
-                <Button fx:id="btnCancelar" mnemonicParsing="false" prefHeight="38.0" prefWidth="120.0" styleClass="btn-secundario" text="CANCELAR" />
-            </children>
-        </HBox>
-    </children>
+    <HBox alignment="CENTER_RIGHT" layoutX="24.0" layoutY="585.0" prefHeight="38.0" prefWidth="850.0" spacing="14.0">
+        <children>
+            <Button fx:id="btnGuardar" mnemonicParsing="false" prefHeight="38.0" prefWidth="160.0" styleClass="btn-exito" text="GUARDAR ORDEN" />
+            <Button fx:id="btnCancelar" mnemonicParsing="false" prefHeight="38.0" prefWidth="120.0" styleClass="btn-secundario" text="CANCELAR" />
+        </children>
+    </HBox>
+</children>
 </AnchorPane>

@@ -1,8 +1,6 @@
 package cl.duoc.ejercicio.et_autolavado_elbrillante.controller;
 
 import cl.duoc.ejercicio.et_autolavado_elbrillante.bbdd.PersistenciaException;
-import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ClienteDAO;
-import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ClienteDAOImpl;
 import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ServicioLavadoDAO;
 import cl.duoc.ejercicio.et_autolavado_elbrillante.dao.ServicioLavadoDAOImpl;
 import cl.duoc.ejercicio.et_autolavado_elbrillante.model.*;
@@ -58,8 +56,8 @@ public class ServiciosController {
         // R1: Actualizar estado de botones según selección (si está Entregado, no se puede editar, avanzar ni eliminar)
         tblServicios.getSelectionModel().selectedItemProperty().addListener((obs, ant, sel) -> actualizarEstadoBotones(sel));
 
-//        btnNuevo.setOnAction(e -> abrirFormularioNuevo());
-//        btnEditar.setOnAction(e -> abrirFormularioEditar());
+        btnNuevo.setOnAction(e -> abrirFormularioNuevo());
+        btnEditar.setOnAction(e -> abrirFormularioEditar());
         btnAvanzarEstado.setOnAction(e -> avanzarEstadoSeleccionado());
         btnEliminar.setOnAction(e -> eliminarSeleccionado());
         btnRefrescar.setOnAction(e -> {
@@ -110,60 +108,60 @@ public class ServiciosController {
         }
     }
 
-//    private void abrirFormularioNuevo() {
-//        abrirModalFormulario(null);
-//    }
-//
-//    private void abrirFormularioEditar() {
-//        ServicioLavado seleccionado = tblServicios.getSelectionModel().getSelectedItem();
-//        if (seleccionado == null) {
-//            mostrarError("Seleccione una orden de lavado de la tabla para editar.");
-//            return;
-//        }
-//        if (seleccionado.estaEntregado()) {
-//            mostrarError("R1: Una orden en estado 'Entregado' no puede editarse.");
-//            return;
-//        }
-//        abrirModalFormulario(seleccionado);
-//    }
+    private void abrirFormularioNuevo() {
+        abrirModalFormulario(null);
+    }
 
-//    private void abrirModalFormulario(ServicioLavado servicioAEditar) {
-//        try {
-//            FXMLLoader loader = new FXMLLoader(
-//                    getClass().getResource("/com/example/autolavado/view/formulario-servicio-view.fxml")
-//            );
-//            Parent root = loader.load();
-//
-//            FormularioServicioController controller = loader.getController();
-//            if (servicioAEditar != null) {
-//                controller.cargarParaEdicion(servicioAEditar);
-//            }
-//
-//            Scene scene = new Scene(root);
-//            scene.getStylesheets().add(
-//                    getClass().getResource("/com/example/autolavado/css/estilos.css").toExternalForm()
-//            );
-//
-//            Stage modal = new Stage();
-//            modal.initModality(Modality.APPLICATION_MODAL);
-//            modal.setTitle(servicioAEditar == null
-//                    ? "Autolavado El Brillante — Nueva Orden"
-//                    : "Autolavado El Brillante — Editar Orden " + servicioAEditar.getCodigoOrden());
-//            modal.setScene(scene);
-//            modal.showAndWait();
-//
-//            if (controller.isGuardado()) {
-//                cargarServicios();
-//                if (servicioAEditar == null) {
-//                    mostrarExito("Nueva orden de lavado registrada correctamente.");
-//                } else {
-//                    mostrarExito("Orden " + servicioAEditar.getCodigoOrden() + " actualizada correctamente.");
-//                }
-//            }
-//        } catch (IOException e) {
-//            mostrarError("No se pudo abrir el formulario: " + e.getMessage());
-//        }
-//    }
+    private void abrirFormularioEditar() {
+        ServicioLavado seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Seleccione una orden de lavado de la tabla para editar.");
+            return;
+        }
+        if (seleccionado.estaEntregado()) {
+            mostrarError("R1: Una orden en estado 'Entregado' no puede editarse.");
+            return;
+        }
+        abrirModalFormulario(seleccionado);
+    }
+
+    private void abrirModalFormulario(ServicioLavado servicioAEditar) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/View/formulario-servicios-view.fxml")
+            );
+            Parent root = loader.load();
+
+            FormularioServicioController controller = loader.getController();
+            if (servicioAEditar != null) {
+                controller.cargarParaEdicion(servicioAEditar);
+            }
+
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(
+                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/Css/estilos.css").toExternalForm()
+            );
+
+            Stage modal = new Stage();
+            modal.initModality(Modality.APPLICATION_MODAL);
+            modal.setTitle(servicioAEditar == null
+                    ? "Autolavado El Brillante — Nueva Orden"
+                    : "Autolavado El Brillante — Editar Orden " + servicioAEditar.getCodigoOrden());
+            modal.setScene(scene);
+            modal.showAndWait();
+
+            if (controller.isGuardado()) {
+                cargarServicios();
+                if (servicioAEditar == null) {
+                    mostrarExito("Nueva orden de lavado registrada correctamente.");
+                } else {
+                    mostrarExito("Orden " + servicioAEditar.getCodigoOrden() + " actualizada correctamente.");
+                }
+            }
+        } catch (IOException e) {
+            mostrarError("No se pudo abrir el formulario: " + e.getMessage());
+        }
+    }
 
     /**
      * R1: Avanza directamente al siguiente estado en el orden definido:

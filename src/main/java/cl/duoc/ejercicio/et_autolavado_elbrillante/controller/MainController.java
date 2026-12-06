@@ -32,12 +32,12 @@ public class MainController {
     private void abrirServicios() {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/servicios-view.fxml")
+                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/View/servicios-view.fxml")
             );
             Parent root = loader.load();
             Scene scene = new Scene(root);
             scene.getStylesheets().add(
-                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/estilos.css").toExternalForm()
+                    getClass().getResource("/cl/duoc/ejercicio/et_autolavado_elbrillante/Css/estilos.css").toExternalForm()
             );
 
             Stage ventana = new Stage();
