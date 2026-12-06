@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="703.0" prefWidth="1020.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.autolavado.controller.ServiciosController">
+    <children>
+        <VBox prefHeight="82.0" prefWidth="1020.0" styleClass="banner-header">
+            <children>
+                <Label styleClass="banner-titulo" text="AUTOLAVADO EL BRILLANTE — ÓRDENES DE LAVADO" />
+                <Label styleClass="banner-subtitulo" text="Control de atención de vehículos, avance secuencial de estados (R1) y cálculo automático de tarifas" />
+            </children>
+        </VBox>
+
+        <HBox alignment="CENTER_LEFT" layoutX="24.0" layoutY="569.0" prefWidth="972.0" spacing="12.0" styleClass="panel-tarjeta">
+            <children>
+                <Button fx:id="btnNuevo" mnemonicParsing="false" prefHeight="34.0" prefWidth="135.0" styleClass="btn-exito" text="+ NUEVA ORDEN" />
+                <Button fx:id="btnEditar" mnemonicParsing="false" prefHeight="34.0" prefWidth="100.0" styleClass="btn-primario" text="EDITAR" />
+                <Button fx:id="btnAvanzarEstado" mnemonicParsing="false" prefHeight="34.0" prefWidth="150.0" styleClass="btn-avance" text="AVANZAR ESTADO" />
+                <Button fx:id="btnEliminar" mnemonicParsing="false" prefHeight="34.0" prefWidth="105.0" styleClass="btn-peligro" text="ELIMINAR" />
+                <Button fx:id="btnRefrescar" mnemonicParsing="false" prefHeight="34.0" prefWidth="105.0" styleClass="btn-secundario" text="REFRESCAR" />
+            </children>
+        </HBox>
+
+        <Label layoutX="36.0" layoutY="159.0" styleClass="titulo-seccion" text="Órdenes de lavado registradas (Flujo: En espera → Lavando → Secando → Entregado)" />
+
+        <TableView fx:id="tblServicios" layoutX="24.0" layoutY="193.0" prefHeight="365.0" prefWidth="972.0">
+            <columns>
+                <TableColumn fx:id="colCodigo" prefWidth="105.0" text="CÓDIGO" />
+                <TableColumn fx:id="colTipo" prefWidth="135.0" text="TIPO SERVICIO" />
+                <TableColumn fx:id="colVehiculo" prefWidth="165.0" text="VEHÍCULO / SUCIEDAD" />
+                <TableColumn fx:id="colCliente" prefWidth="250.0" text="CLIENTE (RUT / NOMBRE)" />
+                <TableColumn fx:id="colEstado" prefWidth="115.0" text="ESTADO" />
+                <TableColumn fx:id="colTiempo" prefWidth="90.0" text="TIEMPO EST." />
+                <TableColumn fx:id="colPrecio" prefWidth="110.0" text="PRECIO TOTAL" />
+            </columns>
+        </TableView>
+
+        <Label fx:id="lblMensaje" layoutX="24.0" layoutY="640.0" prefHeight="40.0" prefWidth="972.0" wrapText="true" />
+        <HBox alignment="CENTER_LEFT" layoutX="24.0" layoutY="94.0" prefHeight="51.0" prefWidth="436.0" styleClass="panel-tarjeta">
+            <children>
+                <Label prefHeight="29.0" prefWidth="260.0" styleClass="etiqueta-campo" text="Buscar (Código o RUT/Nombre Cliente):" />
+                <TextField fx:id="txtBuscar" prefHeight="32.0" prefWidth="170.0" promptText="Ej: LAV-0001 o 12345678-9..." />
+            </children>
+        </HBox>
+    </children>
+</AnchorPane>
