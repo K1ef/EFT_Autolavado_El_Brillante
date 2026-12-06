@@ -42,6 +42,20 @@ public class Cliente {
             throw new IllegalArgumentException("El dígito verificador debe ser un número o K.");
         }
 
+        // Validar que el cuerpo antes del guion sea solo números positivos (sin puntos ni signos)
+        String cuerpo = limpio.substring(0, limpio.length() - 2);
+        if (cuerpo.contains(".") || cuerpo.contains("+") || cuerpo.contains("-")) {
+            throw new IllegalArgumentException("El RUT debe ingresarse sin puntos ni signos (ej: 12345678-9).");
+        }
+
+        try {
+            int numero = Integer.parseInt(cuerpo);
+            if (numero <= 0) {
+                throw new IllegalArgumentException("El RUT debe ser un número válido.");
+            }
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El cuerpo del RUT solo debe contener números (ej: 12345678-9).");
+        }
         this.rut = limpio;
     }
 
