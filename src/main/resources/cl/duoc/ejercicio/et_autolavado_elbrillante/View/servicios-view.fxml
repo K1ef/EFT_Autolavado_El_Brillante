@@ -3,10 +3,10 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="703.0" prefWidth="1020.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.ejercicio.et_autolavado_elbrillante.controller.ServiciosController">    <children>
+<AnchorPane prefHeight="703.0" prefWidth="1020.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.ejercicio.et_autolavado_elbrillante.controller.ServiciosController">    <children>
         <VBox prefHeight="82.0" prefWidth="1020.0" styleClass="banner-header">
             <children>
-                <Label styleClass="banner-titulo" text="AUTOLAVADO EL BRILLANTE — ÓRDENES DE LAVADO" />
+                <Label styleClass="banner-titulo" text="AUTOLAVADO EL BRILLANTE  - ÓRDENES DE LAVADO" />
                 <Label styleClass="banner-subtitulo" text="Control de atención de vehículos, avance secuencial de estados y cálculo automático de tarifas" />
             </children>
         </VBox>
@@ -36,6 +36,9 @@
                 <TableColumn fx:id="colTiempo" prefWidth="90.0" text="TIEMPO EST." />
                 <TableColumn fx:id="colPrecio" prefWidth="110.0" text="PRECIO TOTAL" />
             </columns>
+         <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+         </columnResizePolicy>
         </TableView>
 
         <Label fx:id="lblMensaje" layoutX="24.0" layoutY="640.0" prefHeight="40.0" prefWidth="972.0" wrapText="true" />

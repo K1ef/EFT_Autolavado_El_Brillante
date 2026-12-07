@@ -30,7 +30,7 @@
                 <Label styleClass="titulo-seccion" text="Autolavado El Brillante" />
                 <Label text="Control de órdenes de lavado, clientes y estados de atención." wrapText="true" />
                 <Separator />
-                <Button fx:id="btnAbrirServicios" mnemonicParsing="false" prefHeight="34.0" prefWidth="200.0" styleClass="btn-primario" text="Abrir órdenes de lavado" />
+                <Button fx:id="btnAbrirServicios" mnemonicParsing="false" prefHeight="34.0" prefWidth="200.0" styleClass="btn-exito" text="Abrir órdenes de lavado" />
             </children>
         </VBox>
     </center>
